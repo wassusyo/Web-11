@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+
+<body>
+    <script>
+        // Задание 1
+        function Worker(name, surname, rate, days) {
+            this.name = name;
+            this.surname = surname;
+            this.rate = rate;
+            this.days = days;
+        }
+        Worker.prototype.getSalary = function () {
+            return this.rate * this.days;
+        };
+
+        // Демонстрация
+        var worker1 = new Worker('Иван', 'Иванов', 10, 31);
+        var worker2 = new Worker('Пётр', 'Петров', 12, 20);
+
+        console.log("Задание 1");
+        console.log(worker1.name);      // 'Иван'
+        console.log(worker1.surname);   // 'Иванов'
+        console.log(worker1.rate);      // 10
+        console.log(worker1.days);      // 31
+        console.log(worker1.getSalary());// 310
+
+        console.log(worker2.getSalary());// 240
+
+        console.log('Сумма зарплат:', worker1.getSalary() + worker2.getSalary()); // 550
+
+        //-----------------------------------------------
+        // Задание 2 (приватные поля + геттеры)
+        function WorkerPrivate(name, surname, rate, days) {
+            var _name = name;
+            var _surname = surname;
+            var _rate = rate;
+            var _days = days;
+
+            this.getName = function () { return _name; };
+            this.getSurname = function () { return _surname; };
+            this.getRate = function () { return _rate; };
+            this.getDays = function () { return _days; };
+
+            this.getSalary = function () { return _rate * _days; };
+        }
+
+        // Демонстрация
+        var w = new WorkerPrivate('Иван', 'Иванов', 10, 31);
+        console.log("\nЗадание 2");
+        console.log(w.getName());     // 'Иван'
+        console.log(w.getSurname());  // 'Иванов'
+        console.log(w.getRate());     // 10
+        console.log(w.getDays());     // 31
+        console.log(w.getSalary());   // 310
+
+        //-----------------------------------------------
+        // Задание 3 (геттеры + сеттеры)
+        function WorkerGS(name, surname, rate, days) {
+            var _name = name;
+            var _surname = surname;
+            var _rate = rate;
+            var _days = days;
+
+            this.getName = function () { return _name; };
+            this.getSurname = function () { return _surname; };
+            this.getRate = function () { return _rate; };
+            this.getDays = function () { return _days; };
+
+            this.setRate = function (newRate) {
+                if (typeof newRate === 'number' && newRate >= 0) _rate = newRate;
+                else console.log('Недопустимое значение rate');
+            };
+            this.setDays = function (newDays) {
+                if (Number.isInteger(newDays) && newDays >= 0) _days = newDays;
+                else console.log('Недопустимое значение days');
+            };
+
+            this.getSalary = function () { return _rate * _days; };
+        }
+
+        // Демонстрация
+        var worker = new WorkerGS('Иван', 'Иванов', 10, 31);
+        console.log("\nЗадание 3");
+        console.log(worker.getRate());   // 10
+        console.log(worker.getDays());   // 31
+        console.log(worker.getSalary()); // 310
+
+        worker.setRate(20);
+        worker.setDays(10);
+        console.log(worker.getSalary()); // 200
+
+        //------------------------------------------------
+        // Задание 4
+        function MyString() { }
+
+        MyString.prototype.reverse = function (str) {
+            if (typeof str !== 'string') return '';
+            return str.split('').reverse().join('');
+        };
+
+        MyString.prototype.ucFirst = function (str) {
+            if (!str || typeof str !== 'string') return '';
+            return str[0].toUpperCase() + str.slice(1);
+        };
+
+        MyString.prototype.ucWords = function (str) {
+            if (typeof str !== 'string') return '';
+            return str.split(' ').map(function (word) {
+                return word ? (word[0].toUpperCase() + word.slice(1)) : '';
+            }).join(' ');
+        };
+
+        // Демонстрация
+        var s = new MyString();
+        console.log("\nЗадание 4");
+        console.log(s.reverse('abcde')); // 'edcba'
+        console.log(s.ucFirst('abcde')); // 'Abcde'
+        console.log(s.ucWords('abcde abcde abcde')); // 'Abcde Abcde Abcde'
+
+        //-------------------------------------------------------
+        // Задание 5
+        function Validator() { }
+
+        // Простые, но практичные регулярки — можно допиливать под конкретный формат страны
+        Validator.prototype.isEmail = function (str) {
+            if (typeof str !== 'string') return false;
+            // базовая проверка email
+            var re = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
+            return re.test(str);
+        };
+
+        Validator.prototype.isDomain = function (str) {
+            if (typeof str !== 'string') return false;
+            // домен вида example.com или sub.example.co
+            var re = /^(?!-)([A-Za-z0-9-]{1,63}\.)+[A-Za-z]{2,}$/;
+            return re.test(str);
+        };
+
+        Validator.prototype.isDate = function (str) {
+            if (typeof str !== 'string') return false;
+            // формат DD.MM.YYYY — проверяет корректность дат грубо (учтён февраль и високосные годы)
+            var re = /^(\d{2})\.(\d{2})\.(\d{4})$/;
+            var m = re.exec(str);
+            if (!m) return false;
+            var d = parseInt(m[1], 10), mon = parseInt(m[2], 10), y = parseInt(m[3], 10);
+            if (mon < 1 || mon > 12 || d < 1) return false;
+            var daysInMonth = [31, ((y % 4 === 0 && y % 100 !== 0) || (y % 400 === 0)) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+            return d <= daysInMonth[mon - 1];
+        };
+
+        Validator.prototype.isPhone = function (str) {
+            if (typeof str !== 'string') return false;
+            // Приклад простого шаблона: допускаем цифры, пробелы, скобки, +, дефисы.
+            // Проверяем наличие от 7 до 15 цифр (международный формат).
+            var digits = (str.match(/\d/g) || []).length;
+            var re = /^[\d\+\-\s\(\)]+$/;
+            return re.test(str) && digits >= 7 && digits <= 15;
+        };
+
+        // Демонстрация
+        var v = new Validator();
+        console.log("Задание 5");
+        console.log(v.isEmail('phphtml@mail.ru')); // true
+        console.log(v.isDomain('phphtml.net')); // true
+        console.log(v.isDate('12.05.2020')); // true
+        console.log(v.isPhone('+375 (29) 817-68-92')); // true (формат Беларуси пример)
+
+    </script>
+</body>
+
+</html>
